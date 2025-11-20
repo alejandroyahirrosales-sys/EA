@@ -1,0 +1,170 @@
+<div class="container">
+  <div class="admin-card">
+    <div class="header">
+      <i class="fas fa-user-shield"></i>
+      <h1>Panel de Administrador</h1>
+      <button type="button" class="btn-secondary logout-btn" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>&nbsp;Cerrar sesión
+      </button>
+    </div>
+
+    <div class="content">
+      <div class="left">
+        <div class="section">
+          <h2><i class="fas fa-car"></i> Registrar Nuevo Vehículo</h2>
+          <form (ngSubmit)="addVehicle()" class="add-form">
+            <input [(ngModel)]="newVehicle.plate" name="plate" placeholder="Placa" required />
+            <input [(ngModel)]="newVehicle.model" name="model" placeholder="Modelo" required />
+            <input [(ngModel)]="newVehicle.color" name="color" placeholder="Color (opcional)" />
+            <input [(ngModel)]="newVehicle.propietario" name="propietario" placeholder="Propietario (nombre)" />
+            <button type="submit">Agregar</button>
+          </form>
+        </div>
+
+        <div class="section">
+          <h2><i class="fas fa-list"></i> Historial de Vehículos</h2>
+          <table class="records-table parking-history">
+            <thead>
+              <tr>
+                <th>Placa</th>
+                <th>Modelo</th>
+                <th>Propietario</th>
+                <th>Fecha</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Precio (Bs)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let v of parkingRecords">
+                <td class="plate">{{ v.plate }}</td>
+                <td class="model">{{ v.model || '-' }}</td>
+                <td class="propietario">{{ v.propietario || '-' }}</td>
+                <td class="date">{{ v.date || '-' }}</td>
+                <td class="time">{{ v.entryTime || '-' }}</td>
+                <td class="time">
+                  <span *ngIf="v.exitTime">{{ v.exitTime }}</span>
+                  <span *ngIf="!v.exitTime">En estacionamiento</span>
+                  <button type="button" class="finalize-btn" *ngIf="!v.exitTime" (click)="finalizeExit(v)">Finalizar</button>
+                </td>
+                <td class="price">{{ v.exitTime ? (v.price ?? '-') : '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section" style="margin-top:12px;">
+          <h2><i class="fas fa-users-cog"></i> Administrar Usuarios</h2>
+
+          <form (ngSubmit)="createUser()" class="add-form" style="margin-bottom:12px;">
+            <input [(ngModel)]="newUser.name" name="newName" placeholder="Nombre" required />
+            <input [(ngModel)]="newUser.email" name="newEmail" placeholder="Email" required />
+            <input [(ngModel)]="newUser.password" name="newPass" placeholder="Contraseña" required />
+            <select [(ngModel)]="newUser.role" name="newRole">
+              <option value="user">Usuario</option>
+              <option value="admin">Administrador</option>
+            </select>
+            <button type="submit">Crear Usuario</button>
+          </form>
+          <div *ngIf="userMsg" style="color: #b2ff59; margin-bottom:8px">{{ userMsg }}</div>
+          <div *ngIf="userError" style="color: #ff8a80; margin-bottom:8px">{{ userError }}</div>
+
+          <table class="records-table">
+            <thead>
+              <tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let u of users">
+                <td>{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.role }}</td>
+                <td>
+                  <button type="button" class="action-btn toggle-btn" title="Cambiar rol" (click)="updateUserRole(u, u.role === 'admin' ? 'user' : 'admin')">
+                    <i class="fas fa-user-cog"></i>
+                  </button>
+                  <button type="button" class="action-btn delete-btn" title="Eliminar usuario" (click)="deleteUser(u)">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="section">
+          <h2><i class="fas fa-video"></i> Cámaras de Seguridad</h2>
+          <div class="cameras">
+            <div class="camera">
+              <h3>Cámara 1</h3>
+
+              <div style="position:relative;">
+                <video #videoEl autoplay muted playsinline></video>
+                <canvas #overlay></canvas>
+              </div>
+
+              <div class="camera-controls">
+                <button class="btn" (click)="startCamera()">
+                  <i class="fas fa-play"></i> Iniciar Cámara
+                </button>
+                <button class="btn-secondary" (click)="stopCamera()">
+                  <i class="fas fa-stop"></i> Detener
+                </button>
+                <button class="btn-danger" (click)="toggleDetecting()" [disabled]="!isStreaming"> <i class="fas fa-stop"></i> 
+                  {{ detecting ? 'Detener Detección' : 'Iniciar Detección' }}
+                </button>
+              </div>
+
+              <div class="camera-settings">
+                <div class="setting-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" [(ngModel)]="onlyCars" />
+                    <span>Sólo autos (car / truck / bus)</span>
+                  </label>
+
+                  <label class="slider-label">
+                    <span>Umbral mínima confianza:</span>
+                    <input type="range" min="0" max="1" step="0.05" [(ngModel)]="minConfidence" />
+                    <span class="value">{{ (minConfidence * 100) | number:'1.0-0' }}%</span>
+                  </label>
+                </div>
+
+                <div class="setting-actions">
+                  <button class="btn-secondary" (click)="clearHistory()">
+                    <i class="fas fa-trash"></i> Limpiar historial
+                  </button>
+                  <button class="btn" (click)="exportHistoryCSV()">
+                    <i class="fas fa-file-export"></i> Exportar CSV
+                  </button>
+                </div>
+              </div>
+
+
+              <div class="detections" style="margin-top:12px; text-align:left;">
+                <h4>Detecciones recientes</h4>
+                <small>Las detecciones guardadas cumplen el umbral y se filtran para evitar repetición continua.</small>
+                <ul style="max-height:220px; overflow:auto; margin-top:8px; padding-left:10px;">
+                  <li *ngFor="let d of detectionHistory">
+                    <strong>{{ d.time }}</strong> — {{ d.class }} — {{ (d.score * 100) | number:'1.0-0' }}%
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="camera">Cámara 2</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2><i class="fas fa-parking"></i> Mapa de Estacionamiento</h2>
+          <div class="parking-map">
+            <div *ngFor="let spot of parkingSpots" [class.occupied]="spot.occupied" class="parking-spot">
+              {{ spot.id }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

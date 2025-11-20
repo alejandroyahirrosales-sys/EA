@@ -1,0 +1,64 @@
+<div class="container">
+  <div class="user-card">
+    <div class="header">
+      <i class="fas fa-user"></i>
+      <h1>Panel de Usuario</h1>
+      <button type="button" class="btn-secondary logout-btn" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>&nbsp;Cerrar sesión
+      </button>
+    </div>
+
+    <div class="content">
+      <!-- Columna izquierda: Historial -->
+      <div class="section">
+        <h3>Mi Historial</h3>
+        <table class="glass-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Hora Entrada</th>
+              <th>Hora Salida</th>
+              <th>Tarifa (Bs)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let visit of userHistory">
+              <td>{{ visit.date }}</td>
+              <td>{{ visit.entryTime }}</td>
+              <td>{{ visit.exitTime }}</td>
+              <td>{{ visit.price }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Columna derecha: Mapa -->
+      <div class="section">
+        <h3>Estado del Estacionamiento</h3>
+        <div class="parking-map">
+          <div *ngFor="let spot of parkingSpots"
+               [class.occupied]="spot.occupied"
+               class="parking-spot">
+            {{ spot.id }}
+          </div>
+        </div>
+      </div>
+  
+      <div class="section" style="margin-top:16px;">
+        <h3>Mis Vehículos</h3>
+        <table class="glass-table">
+          <thead>
+            <tr><th>Placa</th><th>Modelo</th><th>Color</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let v of userVehicles">
+              <td>{{ v.plate }}</td>
+              <td>{{ v.model }}</td>
+              <td>{{ v.color }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
